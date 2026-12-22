@@ -25,7 +25,6 @@ import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.apache.maven.project.MavenProject;
-import org.apache.maven.shared.utils.io.FileUtils;
 import org.codehaus.plexus.util.StringUtils;
 
 
@@ -70,7 +69,7 @@ public class PostModuleMojo extends AbstractMojo {
             String modulePath = buildPath.toAbsolutePath() + File.separator +
                     StringUtils.replace(moduleName, ' ', '-') + ".modl";
 
-            if (!FileUtils.fileExists(modulePath))
+            if (!new File(modulePath).exists())
                 modulePath = buildPath.toAbsolutePath() + File.separator +
                         StringUtils.replace(moduleName, ' ', '-') + "-unsigned.modl";
 
