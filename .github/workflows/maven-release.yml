@@ -1,0 +1,61 @@
+name: Maven Release
+
+on:
+  release:
+    # Not `created`: GitHub doesn't send it when a draft release is published.
+    types: [ published ]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          overwrite-settings: false
+
+      # Central can't replace a published version, so deploy only what the tag names.
+      - name: Check release version
+        shell: bash
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+
+          version="$(mvn -B -q -N -DforceStdout help:evaluate -Dexpression=project.version)"
+          echo "Release tag: ${TAG}"
+          echo "Project version: ${version}"
+
+          if [[ "${version}" == *-SNAPSHOT ]]; then
+            echo "::error::Refusing to release SNAPSHOT version ${version}."
+            exit 1
+          fi
+
+          if [[ "${TAG}" != "v${version}" ]]; then
+            echo "::error::Tag ${TAG} doesn't match project version ${version}. Expected v${version}."
+            exit 1
+          fi
+
+      - name: Import GPG secret key
+        env:
+          GPG_SECRET_KEY: ${{ secrets.OSSRH_GPG_SECRET_KEY }}
+        run: |
+          printf '%s\n' "${GPG_SECRET_KEY}" | gpg --batch --import
+          gpg --list-secret-keys --keyid-format LONG
+
+      - name: Publish to Maven Central
+        run: |
+          mvn -B --version
+          mvn -B -ntp --settings .github/maven-settings.xml clean deploy -P release
+        env:
+          MAVEN_USERNAME: ${{ secrets.CENTRAL_SONATYPE_TOKEN_USERNAME }}
+          MAVEN_PASSWORD: ${{ secrets.CENTRAL_SONATYPE_TOKEN_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.OSSRH_GPG_SECRET_KEY_PASSWORD }}
