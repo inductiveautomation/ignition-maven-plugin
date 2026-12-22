@@ -1,5 +1,7 @@
 # Ignition Maven Plugin
 
+[![Maven Central](https://img.shields.io/maven-central/v/com.inductiveautomation.ignitionsdk/ignition-maven-plugin.svg)](https://central.sonatype.com/artifact/com.inductiveautomation.ignitionsdk/ignition-maven-plugin)
+
 This is the maven plugin used in the Ignition SDK examples to build Ignition Modules.
 
 # Build and Install
