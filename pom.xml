@@ -4,7 +4,7 @@
 
     <groupId>com.inductiveautomation.ignitionsdk</groupId>
     <artifactId>ignition-maven-plugin</artifactId>
-    <version>1.2.1</version>
+    <version>1.2.2-SNAPSHOT</version>
     <packaging>maven-plugin</packaging>
 
     <properties>
