@@ -7,6 +7,20 @@ This is the maven plugin used in the Ignition SDK examples to build Ignition Mod
 Check out the repo, and execute `mvn clean install`
 
 
+# Releasing
+
+Publishing a GitHub release runs the "Maven Release" workflow, which signs the artifacts and publishes them to Maven
+Central. Published versions can't be changed or removed.
+
+1. Create a `release/x.y.z` branch from `master`.
+2. Set the version with `mvn versions:set -DnewVersion=x.y.z -DgenerateBackupPoms=false`, then commit and push.
+3. Draft a GitHub release that targets the release branch, with the tag `vx.y.z`. Review the notes, then publish it.
+4. After the workflow succeeds, set the next `-SNAPSHOT` version on the release branch and open a PR to merge it into
+   `master`.
+
+The workflow refuses to publish a SNAPSHOT version, or a version that doesn't match the tag.
+
+
 # Module Dependencies
 
 Declare the Ignition modules your module depends on with `<depends>` entries in the plugin's `<configuration>`.
