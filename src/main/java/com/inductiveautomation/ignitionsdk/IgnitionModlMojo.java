@@ -10,11 +10,11 @@ import org.apache.maven.plugins.annotations.*;
 import org.apache.maven.project.MavenProject;
 import org.codehaus.plexus.util.FileUtils;
 import org.codehaus.plexus.util.StringUtils;
-import org.zeroturnaround.zip.ZipUtil;
 
 import javax.xml.stream.XMLOutputFactory;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamWriter;
+import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -23,6 +23,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 /**
  * Builds the Ignition module
@@ -402,10 +406,41 @@ public class IgnitionModlMojo extends AbstractMojo {
 
             getLog().info("Creating modl file at: " + filename);
 
-            ZipUtil.pack(new File(tempDirPath.toString()), new File(filename));
+            zipDirectory(tempDirPath, Paths.get(filename));
 
         } catch (Exception e) {
             throw new MojoExecutionException("Error creating modl file.", e);
+        }
+    }
+
+    /**
+     * Zip the contents of a directory, including empty subdirectories. Entries are sorted by path.
+     *
+     * @param sourceDir the directory whose contents are zipped; the directory itself isn't an entry.
+     * @param zipFile the file to create, or replace if it exists.
+     * @throws IOException if reading the directory or writing the file fails.
+     */
+    private static void zipDirectory(Path sourceDir, Path zipFile) throws IOException {
+        List<Path> paths;
+        try (Stream<Path> walk = Files.walk(sourceDir)) {
+            paths = walk.filter(path -> !path.equals(sourceDir)).sorted().collect(Collectors.toList());
+        }
+
+        try (ZipOutputStream zip = new ZipOutputStream(new BufferedOutputStream(Files.newOutputStream(zipFile)))) {
+            for (Path path : paths) {
+                boolean directory = Files.isDirectory(path);
+
+                // zip entry names always use '/', and directory names end with it
+                String name = sourceDir.relativize(path).toString().replace(File.separatorChar, '/');
+                ZipEntry entry = new ZipEntry(directory ? name + "/" : name);
+                entry.setTime(Files.getLastModifiedTime(path).toMillis());
+
+                zip.putNextEntry(entry);
+                if (!directory) {
+                    Files.copy(path, zip);
+                }
+                zip.closeEntry();
+            }
         }
     }
 
