@@ -9,6 +9,19 @@ This is the maven plugin used in the Ignition SDK examples to build Ignition Mod
 Check out the repo, and execute `mvn clean install`
 
 
+# Upgrading to 1.3.0
+
+Version 1.3.0 targets Ignition 8.3 and later.
+
+## Removed `post` goal
+
+Version 1.3.0 removes the `post` goal, which uploaded a module to a running gateway during the `install` phase. It relied
+on module hot loading, which Ignition 8.3 and later don't support.
+
+If your build fails with `Could not find goal 'post'`, remove `<goal>post</goal>` and any `<gatewayAddress>` setting from
+the plugin's configuration in your `pom.xml`. To keep using hot loading with Ignition 8.1, stay on version 1.2.x.
+
+
 # Releasing
 
 Publishing a GitHub release runs the "Maven Release" workflow, which signs the artifacts and publishes them to Maven
