@@ -87,17 +87,6 @@ public class IgnitionModlMojo extends AbstractMojo {
     private String moduleVersion;
 
     /**
-     * Allows the module to skip the Pack200 process.  May be useful in cases where language levels clash and packed
-     * modules are faulting during startup on lower Java levels.
-     *
-     * @deprecated CD scoped compression is skipped due to the impending removal of Pack200. Please remove
-     * this value.
-     */
-    @Deprecated
-    @Parameter(defaultValue = "false")
-    private String skipClientCompression;
-
-    /**
      * The minimum required Ignition version.
      */
     @Parameter(required = true)
@@ -139,16 +128,6 @@ public class IgnitionModlMojo extends AbstractMojo {
      */
     @Parameter(required = true)
     private ModuleHook[] hooks;
-
-    /**
-     * The name of an optional properties file that can be used to add or modify properties configured on the Packer.
-     *
-     * @deprecated CD scoped compression is skipped by default due to the impending removal of Pack200. Please remove
-     * this value.
-     */
-    @Deprecated
-    @Parameter
-    private String packPropsFilename;
 
     private final Set<Artifact> clientScopeArtifacts = new HashSet<>();
     private final Set<Artifact> designerScopeArtifacts = new HashSet<>();
@@ -253,7 +232,7 @@ public class IgnitionModlMojo extends AbstractMojo {
                     StringUtils.equals("compile", artifact.getScope())) {
 
                     String artifactFileName = artifact.getArtifactId() + "-" + artifact.getVersion() + ".jar";
-                    getLog().info("'skipClientCompression' is true, skipping c+d packing and copying dependency artifact: " + artifact.getArtifactId() + ".jar");
+                    getLog().info("copying dependency artifact: " + artifactFileName);
 
                     File artifactFile = new File(tempDirPath.toFile(), artifactFileName);
                     if (!artifactFile.exists()) {

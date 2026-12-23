@@ -27,6 +27,11 @@ on module hot loading, which Ignition 8.3 and later don't support.
 If your build fails with `Could not find goal 'post'`, remove `<goal>post</goal>` and any `<gatewayAddress>` setting from
 the plugin's configuration in your `pom.xml`. To keep using hot loading with Ignition 8.1, stay on version 1.2.x.
 
+## Removed parameters
+
+The deprecated `skipClientCompression` and `packPropsFilename` parameters had no effect and are gone. Remove them from the
+plugin's configuration.
+
 
 # Releasing
 
