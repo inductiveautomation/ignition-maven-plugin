@@ -8,10 +8,16 @@ This is the maven plugin used in the Ignition SDK examples to build Ignition Mod
 
 Check out the repo, and execute `mvn clean install`
 
+Building or using the plugin requires Java 17 or later.
+
 
 # Upgrading to 1.3.0
 
 Version 1.3.0 targets Ignition 8.3 and later.
+
+## Java 17
+
+Maven must run on Java 17 or later. This doesn't limit the Java version your module's code targets.
 
 ## Removed `post` goal
 

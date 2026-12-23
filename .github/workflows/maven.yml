@@ -19,8 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 11 is the oldest Java version the plugin supports. Releases are built with 17.
-        java: [ '11', '17' ]
+        # 17 is the oldest Java version the plugin supports, and the version releases are built with.
+        java: [ '17', '25' ]
 
     steps:
       - uses: actions/checkout@v7
