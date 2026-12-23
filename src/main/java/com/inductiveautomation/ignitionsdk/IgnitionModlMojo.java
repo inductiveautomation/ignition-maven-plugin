@@ -14,6 +14,7 @@ import org.codehaus.plexus.util.StringUtils;
 import javax.xml.stream.XMLOutputFactory;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamWriter;
+import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -425,7 +426,7 @@ public class IgnitionModlMojo extends AbstractMojo {
             paths = walk.filter(path -> !path.equals(sourceDir)).sorted().collect(Collectors.toList());
         }
 
-        try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(zipFile))) {
+        try (ZipOutputStream zip = new ZipOutputStream(new BufferedOutputStream(Files.newOutputStream(zipFile)))) {
             for (Path path : paths) {
                 boolean directory = Files.isDirectory(path);
 
