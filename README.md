@@ -47,6 +47,28 @@ Central. Published versions can't be changed or removed.
 The workflow refuses to publish a SNAPSHOT version, or a version that doesn't match the tag.
 
 
+# Project Scopes
+
+Map each project in your build to the Ignition scopes it belongs to with `<projectScopes>`. `<scope>` combines the letters
+`G` (gateway), `C` (client), and `D` (designer).
+
+```xml
+<projectScopes>
+    <projectScope>
+        <name>my-module-gateway</name>
+        <scope>G</scope>
+    </projectScope>
+    <projectScope>
+        <name>my-module-common</name>
+        <scope>GCD</scope>
+    </projectScope>
+</projectScopes>
+```
+
+`<name>` matches the project's `<name>`. If no project has that name, it matches the `<artifactId>` instead. The plugin
+logs a warning for an entry that matches neither.
+
+
 # Module Dependencies
 
 Declare the Ignition modules your module depends on with `<depends>` entries in the plugin's `<configuration>`.
