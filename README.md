@@ -8,6 +8,30 @@ This is the maven plugin used in the Ignition SDK examples to build Ignition Mod
 
 Check out the repo, and execute `mvn clean install`
 
+Building or using the plugin requires Java 17 or later.
+
+
+# Upgrading to 1.3.0
+
+Version 1.3.0 targets Ignition 8.3 and later.
+
+## Java 17
+
+Maven must run on Java 17 or later. This doesn't limit the Java version your module's code targets.
+
+## Removed `post` goal
+
+Version 1.3.0 removes the `post` goal, which uploaded a module to a running gateway during the `install` phase. It relied
+on module hot loading, which Ignition 8.3 and later don't support.
+
+If your build fails with `Could not find goal 'post'`, remove `<goal>post</goal>` and any `<gatewayAddress>` setting from
+the plugin's configuration in your `pom.xml`. To keep using hot loading with Ignition 8.1, stay on version 1.2.x.
+
+## Removed parameters
+
+The deprecated `skipClientCompression` and `packPropsFilename` parameters had no effect and are gone. Remove them from the
+plugin's configuration.
+
 
 # Releasing
 
@@ -21,6 +45,28 @@ Central. Published versions can't be changed or removed.
    `master`.
 
 The workflow refuses to publish a SNAPSHOT version, or a version that doesn't match the tag.
+
+
+# Project Scopes
+
+Map each project in your build to the Ignition scopes it belongs to with `<projectScopes>`. `<scope>` combines the letters
+`G` (gateway), `C` (client), and `D` (designer).
+
+```xml
+<projectScopes>
+    <projectScope>
+        <name>my-module-gateway</name>
+        <scope>G</scope>
+    </projectScope>
+    <projectScope>
+        <name>my-module-common</name>
+        <scope>GCD</scope>
+    </projectScope>
+</projectScopes>
+```
+
+`<name>` matches the project's `<name>`. If no project has that name, it matches the `<artifactId>` instead. The plugin
+logs a warning for an entry that matches neither.
 
 
 # Module Dependencies
